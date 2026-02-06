@@ -3,11 +3,12 @@ import cors from 'cors';
 import helmet from 'helmet';
 import morgan from 'morgan';
 import { stream } from './config/logger';
-import authRoutes from './modules/auth/auth.route';
+import authRoutes from './modules/auth/auth.routes';
 import auctionRoutes from './modules/auction/auction.routes';
 import biddingRoutes from './modules/bidding/bidding.routes';
 import paymentRoutes from './modules/payment/payment.routes';
 import uploadRoutes from './modules/upload/upload.routes';
+import userRouter from './modules/user/user.routes';
 import { AppError } from './common/utils/AppError';
 import { globalErrorHandler } from './common/middleware/error.middleware';
 import { apiLimiter } from './config/rateLimiter';
@@ -66,7 +67,7 @@ app.use('/api/v1/auctions', auctionRoutes);
 app.use('/api/v1/bids', biddingRoutes);
 app.use('/api/v1/payments', paymentRoutes);
 app.use('/api/v1/upload', uploadRoutes);
-
+app.use('/api/v1/users', userRouter);
 // 404 Handler ( If route not found)
 app.all('/{*any}', (req, res, next) => {
     next(new AppError(`Can't find ${req.originalUrl} on this server!`, 404));
