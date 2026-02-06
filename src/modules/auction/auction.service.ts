@@ -9,7 +9,7 @@ interface CreateAuctionInput {
     startTime: string;
     endTime: string;
     sellerId: string;
-    imageUrl: string;
+    imageUrl?: string;
 }
 
 interface AuctionFilters {
@@ -30,7 +30,7 @@ export const createAuction = async (input: CreateAuctionInput) => {
             startTime: new Date(input.startTime),
             endTime: new Date(input.endTime),
             sellerId: input.sellerId,
-            imageUrl: input.imageUrl
+            imageUrl: input.imageUrl || null
         }
     });
 }
@@ -93,6 +93,20 @@ export const getAuctions = async (filters: AuctionFilters) => {
         }
     };
 }
+
+export const getAuctionById = async (auctionId: string) => {
+    return prisma.auction.findUnique({
+        where: { id: auctionId },
+        include: {
+            seller: {
+                select: {
+                    name: true,
+                    email: true
+                }
+            }
+        }
+    });
+};
 
 export const deleteAuctionById = async (auctionId: string) => {
     // Check if it exists first

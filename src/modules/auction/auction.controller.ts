@@ -1,5 +1,5 @@
 import { Request, Response } from "express";
-import { createAuction, deleteAuctionById, getAuctions } from "./auction.service";
+import { createAuction, deleteAuctionById, getAuctionById, getAuctions } from "./auction.service";
 import { z } from "zod";
 import { catchAsync } from "../../common/utils/catchAsync";
 import { ApiResponse } from "../../common/utils/ApiResponse";
@@ -8,9 +8,9 @@ const createAuctionSchema = z.object({
     title: z.string().min(3),
     description: z.string(),
     startingPrice: z.number().positive(),
-    startTime: z.iso.datetime(),
+    startTime: z.iso.datetime().default(() => new Date().toISOString()),
     endTime: z.iso.datetime(),
-    imageUrl: z.url()
+    imageUrl: z.url().optional().or(z.literal('')) // Allow empty string for optional image
 }).refine((data) => {
     const start = new Date(data.startTime);
     const end = new Date(data.endTime);
@@ -46,6 +46,17 @@ export const getAll = catchAsync(async (req: Request, res: Response) => {
     return ApiResponse.success(res, "Auction Fetched successfully", items, 200, meta);
 });
 
+export const getOne = catchAsync(async (req: Request, res: Response) => {
+    const { id } = req.params;
+    
+    const auction = await getAuctionById(id);
+
+    if (!auction) {
+        return ApiResponse.error(res, 'Auction not found', 404);
+    }
+
+    return ApiResponse.success(res, 'Auction details fetched', auction);
+});
 
 export const deleteAuction = catchAsync(async (req: Request, res: Response) => {
     const { id } = req.params;
